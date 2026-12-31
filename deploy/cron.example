@@ -1,0 +1,4 @@
+# Every minute, call the secure worker. Set CRON_SECRET in the environment.
+# cron does not load .env: define the secret in the crontab itself.
+CRON_SECRET=replace-with-your-secret
+* * * * * curl --fail --silent --show-error -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-host/api/worker/tick

@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rich Wallet Scanner demo</title>
+<meta name="claude:search" content="Interactive demo of a wallet scanner using sample data. Choose a network and value range, then browse, sort and save example wallets on a dark, phone-friendly screen.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;650&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1526;--panel:#14213a;--line:#2a3a5c;--text:#eef2fb;--mute:#9aaacb;--gold:#e3b664;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--text);font:15px/1.5 Manrope,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 48px;display:grid;gap:18px}
+h1,.num{font-family:Fraunces,Georgia,serif}h1{font-size:34px;line-height:1.1}p,small{color:var(--mute)}
+.demo{border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:8px 12px;font-size:13px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+button,input,select{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+button{cursor:pointer;font-weight:600}button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.go{background:var(--gold);color:#1b1404;border:0;font-weight:800;padding:14px}button:disabled{opacity:.6}
+option{background:var(--panel)}label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.num{font-size:24px;color:var(--gold)}
+.w{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.bar{height:6px;background:var(--line);border-radius:9px}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.more{font-size:13px;color:var(--mute)}:focus-visible{outline:2px solid var(--gold)}
+</style></head><body><main>
+<header><h1>Rich Wallet Scanner</h1><p>Find public wallets by portfolio value.</p></header>
+<div class="demo">Demo preview. All wallets and values are sample data, not real blockchain results.</div>
+<section class="box">
+<div class="row" id="nets"></div><div class="row" id="pre"></div>
+<div class="row"><label>Minimum (USD)<input id="min" type="number" value="100000"></label><label>Maximum (USD)<input id="max" type="number" value="500000"></label></div>
+<button class="go" id="go">Find wallets</button><p id="msg" role="status"></p>
+</section>
+<section class="box"><div class="row"><div><small>Wallets shown</small><div class="num" id="count">0</div></div><div><small>Combined sample value</small><div class="num" id="sum">$0</div></div></div></section>
+<section class="box">
+<div class="row"><input id="q" placeholder="Search address" aria-label="Search address"><select id="sort" aria-label="Sort"><option value="d">Highest value</option><option value="a">Lowest value</option></select></div>
+<div class="row"><button id="saved" aria-pressed="false">Saved only</button><button id="copy">Copy list</button></div>
+<div id="list"><p>Choose a range, then tap Find wallets.</p></div>
+</section>
+</main><script>
+const $=id=>document.getElementById(id),usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+let net='Ethereum',data=[],range=[0,1],onlySaved=false,searched=false;const saved=new Set();
+function chips(el,items,on){items.forEach(([t,v],i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',el.id==='nets'&&!i);b.onclick=()=>{[...el.children].forEach(c=>c.setAttribute('aria-pressed',c===b));on(v)};el.append(b)})}
+chips($('nets'),[['Ethereum','Ethereum'],['BNB Chain','BNB Chain']],v=>net=v);
+chips($('pre'),[['$10K–100K',[1e4,1e5]],['$100K–500K',[1e5,5e5]],['$500K–5M',[5e5,5e6]]],([a,b])=>{$('min').value=a;$('max').value=b});
+const view=()=>data.filter(w=>w.a.toLowerCase().includes($('q').value.trim().toLowerCase())&&(!onlySaved||saved.has(w.a))).sort((x,y)=>$('sort').value==='d'?y.v-x.v:x.v-y.v);
+function draw(){const r=view();$('count').textContent=r.length;$('sum').textContent=usd(r.reduce((s,w)=>s+w.v,0));
+if(!searched)return;const L=$('list');L.textContent='';if(!r.length){L.textContent='No wallets match. Clear the search or the Saved filter.';return}
+r.forEach(w=>{const d=document.createElement('div');d.className='w';d.innerHTML=`<div class="row"><b>${w.a}</b><span class="num" style="text-align:right">${usd(w.v)}</span></div><div class="bar"><i style="width:${8+92*(w.v-range[0])/(range[1]-range[0])}%"></i></div><div class="row"><button>Details</button><button aria-pressed="${saved.has(w.a)}">${saved.has(w.a)?'Saved':'Save'}</button></div><div class="more" hidden>Network: ${w.n}. Assets: ${w.c}. Sample record for demonstration.</div>`;
+const [info,save]=d.querySelectorAll('button');info.onclick=()=>{const m=d.querySelector('.more');m.hidden=!m.hidden};save.onclick=()=>{saved.has(w.a)?saved.delete(w.a):saved.add(w.a);draw()};L.append(d)})}
+$('go').onclick=()=>{const a=+$('min').value,b=+$('max').value;if(!(a>=0&&b>a)){$('msg').textContent='Maximum must be greater than minimum.';return}
+$('go').disabled=true;$('msg').textContent='Preparing sample results…';
+setTimeout(()=>{range=[a,b];searched=true;saved.clear();data=Array.from({length:10},(_,i)=>({a:'DEMO-'+net.slice(0,3).toUpperCase()+'-'+String(i+1).padStart(3,'0'),v:a+(b-a)*Math.random(),c:3+Math.floor(Math.random()*15),n:net}));$('go').disabled=false;$('msg').textContent='Sample results for '+net+'.';draw()},900)};
+$('q').oninput=$('sort').onchange=draw;$('saved').onclick=()=>{onlySaved=!onlySaved;$('saved').setAttribute('aria-pressed',onlySaved);draw()};
+$('copy').onclick=()=>{const t=view().map(w=>w.a+' '+usd(w.v)+' (sample)').join('\n');if(!t){$('msg').textContent='Nothing to copy yet.';return}navigator.clipboard.writeText(t).then(()=>$('msg').textContent='Sample list copied.',()=>$('msg').textContent='Copy is not available here.')};
+</script></body></html>

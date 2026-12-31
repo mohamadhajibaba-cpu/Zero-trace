@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Wallet Hunter design preview</title><meta name="claude:search" content="Static design preview of a dark hacker-style wallet scanner screen with a radar, range fields and result area. No live data."><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}*{box-sizing:border-box;margin:0}/* Cipher theme */
+:root{--bg:#070914;--panel:#101426cc;--border:#262d4d;--text:#eef0ff;--text-muted:#939ac0;--emerald:#5ee7ff;--emerald-bright:#a5f1ff;--emerald-dim:#3b2f8f}
+body{background:radial-gradient(90% 50% at 10% 0,#24185c 0,transparent 70%),radial-gradient(80% 40% at 100% 30%,#07374a 0,transparent 70%),var(--bg);background-attachment:fixed;color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif}
+.hx h1{font-size:clamp(32px,9vw,54px);line-height:1.05;background:linear-gradient(90deg,#fff,#5ee7ff 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hx section{backdrop-filter:blur(12px)}
+.steps{display:flex;gap:6px}.steps span{flex:1;font-size:12px;color:var(--text-muted);border-top:3px solid var(--border);padding-top:6px}.steps span.on{color:var(--text);border-color:var(--emerald)}
+.map{position:relative;height:200px;border-radius:14px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--border) 25%)}
+.map button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:0;padding:0;background:radial-gradient(circle,#fff,#5ee7ff 35%,#7c5cff);box-shadow:0 0 16px #5ee7ff88;cursor:pointer}
+.map button[aria-pressed=true]{outline:2px solid #fff;outline-offset:4px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)}
+main{max-width:700px;margin:auto;padding:24px 16px;display:grid;gap:18px}section{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px;display:grid;gap:12px}p{color:var(--text-muted)}.go{font:inherit;font-weight:700;padding:14px;border:0;border-radius:12px;color:#070914;background:linear-gradient(90deg,#5ee7ff,#a78bfa)}.demo{font-size:12px;color:var(--emerald)}button,input{font:inherit;color:var(--text);background:transparent;border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-width:0}button{cursor:pointer}button[aria-pressed=true]{border-color:var(--emerald);color:var(--emerald)}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.r>*{flex:1}label{font-size:13px;color:var(--text-muted);display:grid;gap:4px}nav{display:flex;gap:6px}nav button{flex:1}.stat b{display:block;font-size:22px}.w{border-top:1px solid var(--border);padding-top:10px;display:grid;gap:8px;overflow-wrap:anywhere}.go{width:100%}.map button{padding:0}.sheet-back{position:fixed;inset:0;z-index:50;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(560px,100%);max-height:85%;overflow:auto;background:#101426;border:1px solid var(--border);border-radius:22px 22px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acts>*{text-align:center}
+.donut{width:150px;height:150px;border-radius:50%;justify-self:center;-webkit-mask:radial-gradient(transparent 52%,#000 53%);mask:radial-gradient(transparent 52%,#000 53%)}
+.asset{display:flex;justify-content:space-between}.asset i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body><main class="hx">
+<p class="demo">Preview with sample data. Not real wallets.</p>
+<div><p>On-chain intelligence</p><h1>Wallet Hunter</h1></div>
+<nav><button data-t="scan" aria-pressed="true">Scanner</button><button data-t="hist">History</button><button data-t="prov">Providers</button></nav>
+<div class="page" id="scan">
+<section><div class="r"><button class="net" aria-pressed="true">Ethereum</button><button class="net">BNB Chain</button></div>
+<div class="r" id="pre"></div><div class="r"><label>Minimum value (USD)<input id="min" type="number" value="100000"></label><label>Maximum value (USD)<input id="max" type="number" value="500000"></label></div><button class="go" id="go">Start scan</button></section>
+<section class="r stat"><div>Status<b id="st">ready</b></div><div>Wallets found<b id="n">0</b></div><div>Combined value<b id="sum">—</b></div></section>
+<section><div class="steps"><span>Queued</span><span>Scanning</span><span>Complete</span></div><h2>Wealth map</h2><div class="map" id="map"></div><div class="axis"><span id="lo"></span><span id="hi"></span></div><p id="info">Verified wallets will appear on the map.</p></section>
+<section><div class="r"><input id="q" placeholder="Search address…" aria-label="Search address"><button id="sort">Value ↓</button></div><div id="list"><p>Press Start scan.</p></div></section>
+</div>
+<div class="page" id="hist" hidden><section><h2>Scan history</h2><div class="w">Sample scan 2 · Ethereum · $100K–500K · completed</div><div class="w">Sample scan 1 · BNB Chain · $10K–100K · cancelled</div></section></div>
+<div class="page" id="prov" hidden><section><h2>Providers (sample status)</h2><div class="w">Ethplorer · available</div><div class="w">Routescan · available</div><div class="w">CoinGecko · cooling down</div><div class="w">DIA · available</div></section></div>
+</main><script>
+var $=function(i){return document.getElementById(i)},all=function(s){return document.querySelectorAll(s)},W=[],asc=false,timer,lo=1e5,hi=5e5;
+var usd=function(v){return '$'+Math.round(v).toLocaleString('en-US')};
+all('nav button').forEach(function(b){b.onclick=function(){all('nav button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});all('.page').forEach(function(p){p.hidden=p.id!==b.dataset.t})}});
+all('.net').forEach(function(b){b.onclick=function(){all('.net').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+[['$10K–100K',1e4,1e5],['$100K–500K',1e5,5e5],['$500K–5M',5e5,5e6]].forEach(function(p){var b=document.createElement('button');b.textContent=p[0];b.onclick=function(){$('min').value=p[1];$('max').value=p[2]};$('pre').append(b)});
+function draw(){$('n').textContent=W.length;$('sum').textContent=W.length?usd(W.reduce(function(s,w){return s+w.v},0)):'—';$('map').textContent='';$('list').textContent='';
+W.forEach(function(w,i){var b=document.createElement('button'),s=12+18*w.v/hi;b.style.cssText='left:'+(4+92*(w.v-lo)/(hi-lo))+'%;top:'+(18+(i*37)%64)+'%;width:'+s+'px;height:'+s+'px';b.setAttribute('aria-label',w.a);b.onclick=function(){$('info').textContent=w.a+' holds '+usd(w.v)+'.'};$('map').append(b)});
+W.filter(function(w){return w.a.toLowerCase().indexOf($('q').value.toLowerCase())>-1}).sort(function(a,b){return asc?a.v-b.v:b.v-a.v}).forEach(function(w){var d=document.createElement('div');d.className='w';d.innerHTML='<div class="r"><span>'+w.a+'</span><b>'+usd(w.v)+'</b></div><button>Details</button><p hidden>Sample assets: ETH '+usd(w.v*.6)+', stablecoins '+usd(w.v*.3)+', other '+usd(w.v*.1)+'.</p>';d.querySelector('button').onclick=function(){openSheet(w)};$('list').append(d)})}
+$('go').onclick=function(){var a=+$('min').value,z=+$('max').value;if(!(a>=0&&z>a)){$('info').textContent='Maximum must be greater than minimum.';return}clearInterval(timer);lo=a;hi=z;W=[];draw();$('lo').textContent=usd(a);$('hi').textContent=usd(z);$('st').textContent='running';all('.steps span').forEach(function(e,i){e.className=i<2?'on':''});
+timer=setInterval(function(){W.push({a:'SAMPLE-WALLET-'+String(W.length+1).padStart(3,'0'),v:lo+(hi-lo)*Math.random()});draw();if(W.length===10){clearInterval(timer);$('st').textContent='completed';all('.steps span')[2].className='on';$('info').textContent='Tap a dot to inspect a sample wallet.'}},400)};
+var favs={};
+function openSheet(w){var k=document.createElement('div');k.className='sheet-back';k.innerHTML='<div class="sheet" role="dialog" aria-label="Wallet details"><button data-a="close">Close</button><code>'+w.a+'</code><h2>'+usd(w.v)+'</h2><div class="acts">'+['Copy','QR code','Explorer',(w.a in favs?'★ Saved':'☆ Save'),'Share','Refresh value'].map(function(t,i){return '<button data-a="'+i+'">'+t+'</button>'}).join('')+'</div><p role="status"></p><div class="qr" style="justify-self:center;background:#fff;padding:8px" hidden></div><input placeholder="Private note" aria-label="Private note" hidden><div class="donut" style="background:conic-gradient(#5ee7ff 0 60%,#a78bfa 60% 90%,#2dff9a 90%)"></div>'+[['ETH',.6,'#5ee7ff'],['USDC',.3,'#a78bfa'],['LINK',.1,'#2dff9a']].map(function(x){return '<div class="asset"><span><i style="background:'+x[2]+'"></i>'+x[0]+'</span><b>'+usd(w.v*x[1])+'</b></div>'}).join('')+'</div>';
+var q=function(s){return k.querySelector(s)},say=function(t){q('[role=status]').textContent=t},note=q('input');note.hidden=!(w.a in favs);note.value=favs[w.a]||'';note.oninput=function(){favs[w.a]=note.value};
+k.onclick=function(e){if(e.target===k)return k.remove();var a=e.target.dataset.a;if(a===undefined)return;if(a==='close')k.remove();
+if(a==='0')navigator.clipboard.writeText(w.a).then(function(){say('Address copied.')},function(){say('Copy is not available here.')});
+if(a==='1'){var box=q('.qr');box.hidden=!box.hidden;if(!box.firstChild){if(window.QRCode)new QRCode(box,{text:w.a,width:160,height:160});else say('QR could not load.')}}
+if(a==='2')say('In the app this opens Etherscan or BscScan. Sample wallets have no explorer page.');
+if(a==='3'){if(w.a in favs)delete favs[w.a];else favs[w.a]='';e.target.textContent=w.a in favs?'★ Saved':'☆ Save';note.hidden=!(w.a in favs)}
+if(a==='4'){say('In the app this shares a link to the wallet page.')}
+if(a==='5')say('Sample value is up to date.')};document.body.append(k)}
+$('q').oninput=draw;$('sort').onclick=function(){asc=!asc;this.textContent='Value '+(asc?'↑':'↓');draw()};
+</script></body></html>

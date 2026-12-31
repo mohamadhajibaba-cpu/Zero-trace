@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: rich-wallet-scanner
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npx tsx scripts/migrate.ts && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: WORKER_MODE
+        value: embedded
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+      - key: APP_SECRET
+        generateValue: true

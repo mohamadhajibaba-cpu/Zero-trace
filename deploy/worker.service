@@ -1,0 +1,13 @@
+[Unit]
+Description=Rich Wallet Scanner durable worker
+After=network.target postgresql.service
+[Service]
+Type=simple
+WorkingDirectory=/opt/rich-wallet-scanner
+EnvironmentFile=/opt/rich-wallet-scanner/.env
+Environment=WORKER_MODE=scheduler
+ExecStart=/usr/bin/npx tsx --conditions=react-server scripts/worker.ts
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
